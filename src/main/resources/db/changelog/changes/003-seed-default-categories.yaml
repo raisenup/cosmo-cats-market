@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-seed-default-categories
+      author: cosmo-cats
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: public_id
+                  value: 00000000-0000-0000-0000-000000000001
+              - column:
+                  name: name
+                  value: Cosmic yarns
+              - column:
+                  name: code
+                  value: YARN
+        - insert:
+            tableName: categories
+            columns:
+              - column:
+                  name: public_id
+                  value: 00000000-0000-0000-0000-000000000002
+              - column:
+                  name: name
+                  value: Galactic treats
+              - column:
+                  name: code
+                  value: TREAT

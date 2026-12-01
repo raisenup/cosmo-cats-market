@@ -1,18 +1,21 @@
 package com.cosmocats.marketplace.api
 
+import com.cosmocats.marketplace.service.DuplicateResourceException
+import com.cosmocats.marketplace.service.InsufficientStockException
 import com.cosmocats.marketplace.service.InvalidPaginationException
+import com.cosmocats.marketplace.service.ResourceNotFoundException
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.ConstraintViolationException
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.MethodArgumentNotValidException
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import java.time.Instant
-import java.util.NoSuchElementException
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -33,9 +36,9 @@ class GlobalExceptionHandler {
         )
     }
 
-    @ExceptionHandler(NoSuchElementException::class)
+    @ExceptionHandler(ResourceNotFoundException::class)
     fun handleNotFound(
-        exception: NoSuchElementException,
+        exception: ResourceNotFoundException,
         request: HttpServletRequest
     ): ResponseEntity<ProblemDetails> = problem(
         type = "https://cosmo-cats.market/errors/not-found",
@@ -82,6 +85,30 @@ class GlobalExceptionHandler {
         title = "Validation failed",
         status = HttpStatus.BAD_REQUEST,
         detail = exception.message ?: "Request contains invalid pagination parameters.",
+        instance = request.requestURI
+    )
+
+    @ExceptionHandler(DuplicateResourceException::class, InsufficientStockException::class)
+    fun handleConflict(
+        exception: RuntimeException,
+        request: HttpServletRequest
+    ): ResponseEntity<ProblemDetails> = problem(
+        type = "https://cosmo-cats.market/errors/conflict",
+        title = "Resource conflict",
+        status = HttpStatus.CONFLICT,
+        detail = exception.message ?: "Request conflicts with existing data.",
+        instance = request.requestURI
+    )
+
+    @ExceptionHandler(DataIntegrityViolationException::class)
+    fun handleDataIntegrityViolation(
+        exception: DataIntegrityViolationException,
+        request: HttpServletRequest
+    ): ResponseEntity<ProblemDetails> = problem(
+        type = "https://cosmo-cats.market/errors/conflict",
+        title = "Resource conflict",
+        status = HttpStatus.CONFLICT,
+        detail = "Request conflicts with existing data.",
         instance = request.requestURI
     )
 

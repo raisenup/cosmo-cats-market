@@ -3,36 +3,31 @@ package com.cosmocats.marketplace.api.mapper
 import com.cosmocats.marketplace.api.dto.CategoryResponse
 import com.cosmocats.marketplace.api.dto.ProductCreateRequest
 import com.cosmocats.marketplace.api.dto.ProductResponse
-import com.cosmocats.marketplace.domain.model.Category
-import com.cosmocats.marketplace.domain.model.Product
-import java.time.Instant
-import java.util.UUID
+import com.cosmocats.marketplace.persistence.entity.CategoryEntity
+import com.cosmocats.marketplace.persistence.entity.ProductEntity
 
 class ProductMapper {
-    fun toDto(domain: Product): ProductResponse = ProductResponse(
-        id = domain.id,
-        name = domain.name,
-        description = domain.description,
-        price = domain.price,
-        category = CategoryResponse(domain.category.id, domain.category.name, domain.category.code),
-        stock = domain.stock,
-        createdAt = domain.createdAt
+    fun toDto(entity: ProductEntity): ProductResponse = ProductResponse(
+        id = entity.publicId,
+        name = entity.name,
+        description = entity.description,
+        price = entity.price,
+        category = toCategoryDto(entity.category),
+        stock = entity.stock,
+        createdAt = entity.createdAt
     )
 
-    fun toDomain(dto: ProductCreateRequest, category: Category): Product = Product(
-        id = UUID.randomUUID(),
+    fun toCategoryDto(entity: CategoryEntity): CategoryResponse = CategoryResponse(
+        id = entity.publicId,
+        name = entity.name,
+        code = entity.code
+    )
+
+    fun toEntity(dto: ProductCreateRequest, category: CategoryEntity): ProductEntity = ProductEntity(
         name = dto.name,
         description = dto.description,
         price = dto.price,
         category = category,
-        stock = dto.stock,
-        createdAt = Instant.now()
+        stock = dto.stock
     )
 }
-
-// Bonus alternative when MapStruct is enabled:
-// @Mapper(componentModel = "spring")
-// interface MapStructProductMapper {
-//     fun toDto(domain: Product): ProductResponse
-//     fun toDomain(dto: ProductCreateRequest): Product
-// }

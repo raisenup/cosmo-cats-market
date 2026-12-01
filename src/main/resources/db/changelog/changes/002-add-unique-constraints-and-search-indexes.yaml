@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-unique-product-name-per-category
+      author: cosmo-cats
+      changes:
+        - addUniqueConstraint:
+            tableName: products
+            columnNames: category_id, product_name
+            constraintName: uq_products_category_name
+
+  - changeSet:
+      id: 002-add-unique-customer-email
+      author: cosmo-cats
+      changes:
+        - addUniqueConstraint:
+            tableName: customers
+            columnNames: email
+            constraintName: uq_customers_email
+
+  - changeSet:
+      id: 002-add-unique-order-number
+      author: cosmo-cats
+      changes:
+        - addUniqueConstraint:
+            tableName: orders
+            columnNames: order_number
+            constraintName: uq_orders_order_number
+
+  - changeSet:
+      id: 002-add-product-name-index
+      author: cosmo-cats
+      changes:
+        - createIndex:
+            indexName: idx_products_name
+            tableName: products
+            columns:
+              - column:
+                  name: product_name
