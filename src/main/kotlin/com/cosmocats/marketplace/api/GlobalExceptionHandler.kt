@@ -1,5 +1,6 @@
 package com.cosmocats.marketplace.api
 
+import com.cosmocats.marketplace.service.InvalidPaginationException
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.validation.ConstraintViolationException
 import org.springframework.http.HttpStatus
@@ -69,6 +70,18 @@ class GlobalExceptionHandler {
         title = "Validation failed",
         status = HttpStatus.BAD_REQUEST,
         detail = "Request contains an invalid value or format.",
+        instance = request.requestURI
+    )
+
+    @ExceptionHandler(InvalidPaginationException::class)
+    fun handleInvalidPagination(
+        exception: InvalidPaginationException,
+        request: HttpServletRequest
+    ): ResponseEntity<ProblemDetails> = problem(
+        type = "https://cosmo-cats.market/errors/validation",
+        title = "Validation failed",
+        status = HttpStatus.BAD_REQUEST,
+        detail = exception.message ?: "Request contains invalid pagination parameters.",
         instance = request.requestURI
     )
 
