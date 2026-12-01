@@ -10,6 +10,17 @@ plugins {
 group = "com.cosmocats"
 version = "0.0.1-SNAPSHOT"
 
+extra["filesExcludedFromCoverage"] = listOf(
+	"**/CosmoCatsApiApplication*",
+	"**/dto/**",
+	"**/domain/**",
+	"**/integration/**"
+)
+extra["minimumCoveragePerFile"] = 0.80
+
+apply(from = "gradle/test.gradle")
+apply(from = "gradle/jacoco.gradle")
+
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(21)
