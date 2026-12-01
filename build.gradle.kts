@@ -14,11 +14,9 @@ extra["filesExcludedFromCoverage"] = listOf(
 	"**/CosmoCatsApiApplication*",
 	"**/dto/**",
 	"**/domain/**",
-	"**/ProductMapper*",
-	"**/GlobalExceptionHandler*",
 	"**/integration/**"
 )
-extra["minimumCoveragePerFile"] = 0.60
+extra["minimumCoveragePerFile"] = 0.80
 
 apply(from = "gradle/test.gradle")
 apply(from = "gradle/jacoco.gradle")
