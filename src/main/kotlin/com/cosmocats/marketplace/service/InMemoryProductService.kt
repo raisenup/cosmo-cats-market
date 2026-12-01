@@ -40,9 +40,9 @@ class InMemoryProductService(
     override fun getById(id: UUID): ProductResponse = mapper.toDto(find(id))
 
     override fun getAll(page: Int, size: Int): PagedResponse<ProductResponse> {
-        require(page >= 0) { "Page must be greater than or equal to 0" }
-        require(size > 0) { "Size must be greater than 0" }
-        val sorted = products.values.sortedBy { it.createdAt }
+        if (page < 0) throw InvalidPaginationException("Page must be greater than or equal to 0")
+        if (size <= 0) throw InvalidPaginationException("Size must be greater than 0")
+        val sorted = products.values.sortedWith(compareBy<Product> { it.createdAt }.thenBy { it.id })
         val from = (page.toLong() * size).coerceAtMost(sorted.size.toLong()).toInt()
         val to = (from + size).coerceAtMost(sorted.size)
         val totalPages = if (sorted.isEmpty()) 0 else (sorted.size + size - 1) / size
