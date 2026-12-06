@@ -6,6 +6,8 @@ import com.cosmocats.marketplace.api.dto.OrderItemResponse
 import com.cosmocats.marketplace.api.dto.OrderResponse
 import com.cosmocats.marketplace.api.dto.TopPurchasedProductResponse
 import com.cosmocats.marketplace.persistence.entity.OrderStatus
+import com.cosmocats.marketplace.security.SecurityConfig
+import com.cosmocats.marketplace.security.SecurityProblemSupport
 import com.cosmocats.marketplace.service.InsufficientStockException
 import com.cosmocats.marketplace.service.OrderNotFoundException
 import com.cosmocats.marketplace.service.OrderService
@@ -17,7 +19,10 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -32,12 +37,17 @@ import java.time.Instant
 import java.util.UUID
 
 @WebMvcTest(OrderController::class)
+@Import(SecurityConfig::class, SecurityProblemSupport::class)
+@WithMockUser(roles = ["ADMIN"])
 class OrderControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
 
     @MockitoBean
     private lateinit var orderService: OrderService
+
+    @MockitoBean
+    private lateinit var jwtDecoder: JwtDecoder
 
     private val productId = UUID.fromString("11111111-1111-1111-1111-111111111111")
     private val sampleOrder = OrderResponse(

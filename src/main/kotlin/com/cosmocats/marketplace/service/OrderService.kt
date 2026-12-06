@@ -12,6 +12,7 @@ import com.cosmocats.marketplace.persistence.repository.OrderItemRepository
 import com.cosmocats.marketplace.persistence.repository.OrderRepository
 import com.cosmocats.marketplace.persistence.repository.ProductRepository
 import org.springframework.data.domain.PageRequest
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -25,6 +26,7 @@ class OrderService(
     private val customerRepository: CustomerRepository
 ) {
     @Transactional
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     fun create(request: OrderCreateRequest): OrderResponse {
         val orderNumber = request.orderNumber?.takeIf { it.isNotBlank() }
             ?: "ORD-${UUID.randomUUID().toString().take(8).uppercase()}"
@@ -54,13 +56,16 @@ class OrderService(
         return toDto(orderRepository.save(order))
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     fun getByOrderNumber(orderNumber: String): OrderResponse =
         toDto(findByNaturalId(orderNumber))
 
+    @PreAuthorize("hasRole('ADMIN')")
     fun getAll(): List<OrderResponse> =
         orderRepository.findAllByOrderByCreatedAtDescIdDesc().map(::toDto)
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     fun updateStatus(orderNumber: String, status: OrderStatus): OrderResponse {
         val order = findByNaturalId(orderNumber)
         order.status = status
@@ -68,10 +73,12 @@ class OrderService(
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     fun delete(orderNumber: String) {
         orderRepository.delete(findByNaturalId(orderNumber))
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'REPORT_VIEWER')")
     fun getTopPurchasedProducts(limit: Int = 10): List<TopPurchasedProductResponse> {
         if (limit <= 0) throw InvalidPaginationException("Limit must be greater than 0")
         val completedStatuses = listOf(OrderStatus.NEW, OrderStatus.PAID, OrderStatus.SHIPPED)

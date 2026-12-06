@@ -2,6 +2,8 @@ package com.cosmocats.marketplace.api
 
 import com.cosmocats.marketplace.api.dto.CategoryRequest
 import com.cosmocats.marketplace.api.dto.CategoryResponse
+import com.cosmocats.marketplace.security.SecurityConfig
+import com.cosmocats.marketplace.security.SecurityProblemSupport
 import com.cosmocats.marketplace.service.CategoryNotFoundException
 import com.cosmocats.marketplace.service.CategoryService
 import com.cosmocats.marketplace.service.DuplicateResourceException
@@ -13,7 +15,10 @@ import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
+import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -26,12 +31,17 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import java.util.UUID
 
 @WebMvcTest(CategoryController::class)
+@Import(SecurityConfig::class, SecurityProblemSupport::class)
+@WithMockUser(roles = ["ADMIN"])
 class CategoryControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
 
     @MockitoBean
     private lateinit var categoryService: CategoryService
+
+    @MockitoBean
+    private lateinit var jwtDecoder: JwtDecoder
 
     private val categoryId = UUID.fromString("00000000-0000-0000-0000-000000000001")
     private val sampleCategory = CategoryResponse(categoryId, "Cosmic yarns", "YARN")
