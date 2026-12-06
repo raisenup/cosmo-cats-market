@@ -6,6 +6,8 @@ import com.cosmocats.marketplace.api.dto.ProductCreateRequest
 import com.cosmocats.marketplace.api.dto.ProductResponse
 import com.cosmocats.marketplace.api.dto.ProductSummaryResponse
 import com.cosmocats.marketplace.api.dto.ProductUpdateRequest
+import com.cosmocats.marketplace.security.SecurityConfig
+import com.cosmocats.marketplace.security.SecurityProblemSupport
 import com.cosmocats.marketplace.service.DuplicateResourceException
 import com.cosmocats.marketplace.service.InvalidPaginationException
 import com.cosmocats.marketplace.service.ProductNotFoundException
@@ -19,8 +21,11 @@ import org.mockito.Mockito.verifyNoInteractions
 import org.mockito.Mockito.`when`
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.context.annotation.Import
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.MediaType
+import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.security.test.context.support.WithMockUser
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete
@@ -36,12 +41,17 @@ import java.time.Instant
 import java.util.UUID
 
 @WebMvcTest(ProductController::class)
+@Import(SecurityConfig::class, SecurityProblemSupport::class)
+@WithMockUser(roles = ["ADMIN"])
 class ProductControllerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
 
     @MockitoBean
     private lateinit var productService: ProductService
+
+    @MockitoBean
+    private lateinit var jwtDecoder: JwtDecoder
 
     private val categoryId = UUID.fromString("00000000-0000-0000-0000-000000000001")
     private val sampleId = UUID.fromString("11111111-1111-1111-1111-111111111111")
